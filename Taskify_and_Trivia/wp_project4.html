@@ -1,0 +1,191 @@
+<html>
+    <head>
+        <title>Taskify & Trivia</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                text-align: center;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            }
+
+            body {
+                background: linear-gradient(135deg, #00c3e3, #1adada);
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 40px 20px;
+            }
+
+            body.dark-mode {
+                background: linear-gradient(135deg, #001f24, #004d56);
+            }
+
+            .dark-mode h1 {
+                color: #e8f7fa;
+            }
+
+            .dark-mode button {
+                background: #1a1a1a;
+                color: #e8f7fa;
+            }
+
+            .dark-mode button:hover {
+                background: #2a2a2a;
+            }
+
+            #dark-mode-btn {
+                background: rgba(65, 69, 72, 0.9);
+                border-radius: 10px;
+                padding: 12px 25px;
+                width: auto;
+                height: auto;
+                color: white;
+                border: none;
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                font-size: 16px;
+                backdrop-filter: blur(5px);
+                z-index: 1000;
+            }
+
+            #dark-mode-btn:hover {
+                background: #ff4554;
+            }
+
+            .dark-mode #dark-mode-btn {
+                background: rgba(255, 255, 255, 0.1);
+            }
+
+            h1 {
+                color: white;
+                margin: 20px 0;
+                font-size: 2.5em;
+            }
+
+            .quiz {
+                font-size: 75px;
+                background: linear-gradient(45deg, #fff, #e8f7fa);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                padding-bottom: 30px;
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            }
+
+            #btns {
+                display: flex;
+                gap: 30px;
+                justify-content: center;
+                flex-wrap: wrap;
+                margin-top: 50px;
+            }
+
+            button {
+                background: white;
+                width: 200px;
+                height: 120px;
+                margin: 0 auto;
+                border-radius: 15px;
+                border: none;
+                transition: all 0.3s ease;
+                cursor: pointer;
+                font-size: 1.2em;
+                color: #414548;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+                position: relative;
+                overflow: hidden;
+            }
+
+            button::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 4px;
+                background: linear-gradient(to right, #ff4554, #e60012);
+            }
+
+            button:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+                background: #f8f9fa;
+            }
+
+            #back-btn {
+                background: rgba(65, 69, 72, 0.9);
+                border-radius: 10px;
+                padding: 12px 25px;
+                width: auto;
+                height: auto;
+                color: white;
+                border: none;
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                font-size: 16px;
+                backdrop-filter: blur(5px);
+            }
+
+            #back-btn:hover {
+                background: #ff4554;
+            }
+
+            .category-icon {
+                font-size: 2em;
+                margin-bottom: 10px;
+                display: block;
+            }
+
+            @media (max-width: 768px) {
+                #btns {
+                    flex-direction: column;
+                    gap: 20px;
+                }
+                
+                button {
+                    width: 180px;
+                    height: 100px;
+                }
+
+                .quiz {
+                    font-size: 50px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+        <button id="back-btn" onclick="document.location='My_Tasks.html'">Back</button>
+        <h1 class="quiz">Pop Quiz</h1>
+        <h1>Choose the quiz you want to play</h1>
+        <div id="btns">
+            <button onclick="document.location='wp_project1.html'">
+                <span class="category-icon">🦁</span>
+                <b>Animal</b>
+            </button>
+            <button onclick="document.location='wp_project2.html'">
+                <span class="category-icon">🌍</span>
+                <b>Geography</b>
+            </button>
+            <button onclick="document.location='wp_project3.html'">
+                <span class="category-icon">🎬</span>
+                <b>Movie</b>
+            </button>
+            <button id="dark-mode-btn" onclick="toggleDarkMode()">
+                <span class="category-icon">🌓</span>
+            </button>
+        </div>
+
+        
+        <script>
+            function toggleDarkMode() {
+                document.body.classList.toggle('dark-mode');
+            }
+        </script>
+    </body>
+</html>

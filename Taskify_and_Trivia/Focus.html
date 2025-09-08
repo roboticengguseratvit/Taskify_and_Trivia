@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Mode</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-gradient: linear-gradient(45deg, #00c3e3, #1adada);
+            --hover-gradient: linear-gradient(45deg, #1adada, #00c3e3);
+            --primary-color: #00c3e3;
+            --secondary-color: #1adada;
+            --dark-bg: #121212;
+            --light-bg: #f5f7fa;
+            --dark-section: #222;
+            --light-section: #ffffff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            transition: var(--transition);
+            display: flex;
+            background: linear-gradient(135deg, var(--light-bg), #c3cfe2);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .dark-mode {
+            background: linear-gradient(135deg, var(--dark-bg), #16213e);
+            color: #e8f7fa;
+        }
+
+        .light-mode {
+            color: #2d3436;
+        }
+
+        .header {
+            width: 100%;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: #fff;
+            text-align: center;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 28px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            box-shadow: var(--shadow);
+            height: 65px;
+        }
+
+        .dark-mode .header {
+            background: linear-gradient(45deg, #007991, var(--primary-color));
+        }
+
+        .dark-mode-btn {
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #007bff, var(--primary-color));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .dark-mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--primary-gradient);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            height: calc(100vh - 65px);
+            position: fixed;
+            top: 65px;
+            left: 0;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar button {
+            background: rgba(255, 255, 255, 0.9);
+            color: #007BFF;
+            padding: 15px;
+            border: none;
+            margin: 8px 0;
+            cursor: pointer;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .sidebar button:hover::after {
+            left: 100%;
+        }
+
+        .content {
+            margin-left: 270px;
+            width: calc(100% - 270px);
+            text-align: center;
+            padding: 20px;
+            margin-top: 65px;
+            height: calc(100vh - 65px);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .clock {
+            font-size: 3rem;
+            padding: 15px;
+            text-align: center;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            height: 80px;
+            margin: 0;
+            position: relative;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .focus-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 20px;
+            height: calc(100vh - 165px);
+            padding: 10px;
+        }
+
+        .section {
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            background: var(--light-section);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            width: auto;
+            margin: 0;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .dark-mode .section {
+            background: var(--dark-section);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section h3 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section h3::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 2px;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border-radius: 2px;
+        }
+
+        .control-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            transition: var(--transition);
+            box-shadow: 0 2px 5px rgba(0, 195, 227, 0.3);
+            min-width: 90px;
+            margin: 10px 5px;
+        }
+
+        .control-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 195, 227, 0.4);
+        }
+
+        input[type="number"], input[type="time"] {
+            width: 80%;
+            padding: 12px 15px;
+            border-radius: 15px;
+            border: 2px solid var(--primary-color);
+            text-align: center;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.9);
+            transition: var(--transition);
+            margin: 15px auto;
+            max-width: 220px;
+        }
+
+        input[type="number"]:focus, input[type="time"]:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 15px rgba(0, 195, 227, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .dark-mode input[type="number"], .dark-mode input[type="time"] {
+            background: rgba(31, 41, 55, 0.9);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        #pomodoroDisplay, #timerDisplay, #stopwatchDisplay {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                margin-left: 0;
+                width: 100%;
+                padding: 10px;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .focus-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(4, auto);
+                gap: 15px;
+                height: auto;
+            }
+
+            .section {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .clock {
+                font-size: 2.5rem;
+                height: 60px;
+            }
+
+            #pomodoroDisplay, #timerDisplay, #stopwatchDisplay {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="header">
+        <span>Taskify & Trivia</span>
+        <button class="dark-mode-btn" id="darkModeToggle">🌙 Dark Mode</button>
+    </div>
+
+    <div class="sidebar">
+        <button onclick="location.href='My_Tasks.html'">
+            <i class="fas fa-home"></i> Home
+        </button>
+        <button onclick="location.href='wp_project4.html'">
+            <i class="fas fa-question-circle"></i> Quiz
+        </button>
+        <button onclick="location.href='Focus.html'">
+            <i class="fas fa-clock"></i> Focus
+        </button>
+    </div>
+
+    <div class="content">
+        <div class="clock" id="clock">00:00:00</div>
+
+        <div class="focus-container">
+            <div class="section">
+                <h3>Pomodoro Timer</h3>
+                <div id="pomodoroDisplay">25:00</div>
+                <div>
+                    <button class="control-button" onclick="startPomodoro()">
+                        <i class="fas fa-play"></i> Start
+                    </button>
+                    <button class="control-button" onclick="pausePomodoro()">
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button class="control-button" onclick="resetPomodoro()">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Timer</h3>
+                <input type="number" id="timerInput" placeholder="Enter minutes" min="1" max="999">
+                <div id="timerDisplay">00:00</div>
+                <div>
+                    <button class="control-button" onclick="startTimer()">
+                        <i class="fas fa-play"></i> Start
+                    </button>
+                    <button class="control-button" onclick="pauseTimer()">
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button class="control-button" onclick="resetTimer()">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Stopwatch</h3>
+                <div id="stopwatchDisplay">00:00</div>
+                <div>
+                    <button class="control-button" onclick="startStopwatch()">
+                        <i class="fas fa-play"></i> Start
+                    </button>
+                    <button class="control-button" onclick="pauseStopwatch()">
+                        <i class="fas fa-pause"></i> Pause
+                    </button>
+                    <button class="control-button" onclick="resetStopwatch()">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Alarm</h3>
+                <input type="time" id="alarmTime">
+                <div id="alarmDisplay">Set Time: --:--</div>
+                <div>
+                    <button class="control-button" onclick="setAlarm()">
+                        <i class="fas fa-bell"></i> Set Alarm
+                    </button>
+                    <button class="control-button" onclick="stopAlarm()">
+                        <i class="fas fa-bell-slash"></i> Stop
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="alarmSound">
+        <source src="https://www.soundjay.com/button/beep-07.wav" type="audio/wav">
+    </audio>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <script>
+        const alarmSound = document.getElementById("alarmSound");
+        let notificationPermission = false;
+
+        // Request notification permission
+        if ("Notification" in window) {
+            Notification.requestPermission().then(function(permission) {
+                notificationPermission = permission === "granted";
+            });
+        }
+
+        function showNotification(title, message) {
+            if (notificationPermission) {
+                new Notification(title, { body: message });
+            }
+        }
+
+        function loadDarkMode() {
+            const isDark = localStorage.getItem("darkMode") === "enabled";
+            document.body.classList.toggle("dark-mode", isDark);
+            document.body.classList.toggle("light-mode", !isDark);
+            document.getElementById("darkModeToggle").innerHTML = isDark ?
+                '<i class="fas fa-sun"></i> Light Mode' :
+                '<i class="fas fa-moon"></i> Dark Mode';
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.body.classList.contains("dark-mode");
+            localStorage.setItem("darkMode", isDark ? "disabled" : "enabled");
+            loadDarkMode();
+        }
+
+        document.getElementById("darkModeToggle").addEventListener("click", toggleDarkMode);
+        loadDarkMode();
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Pomodoro Timer
+        let pomodoroTime = 25 * 60;
+        let pomodoroInterval;
+        let pomodoroRunning = false;
+
+        function startPomodoro() {
+            if (!pomodoroRunning) {
+                pomodoroRunning = true;
+                pomodoroInterval = setInterval(() => {
+                    if (pomodoroTime <= 0) {
+                        clearInterval(pomodoroInterval);
+                        alarmSound.play();
+                        showNotification("Pomodoro", "Session completed!");
+                        alert("Pomodoro session completed!");
+                        resetPomodoro();
+                    } else {
+                        pomodoroTime--;
+                        updatePomodoroDisplay();
+                    }
+                }, 1000);
+            }
+        }
+        
+        function updatePomodoroDisplay() {
+            const minutes = Math.floor(pomodoroTime / 60);
+            const seconds = pomodoroTime % 60;
+            document.getElementById('pomodoroDisplay').textContent =
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function pausePomodoro() {
+            clearInterval(pomodoroInterval);
+            pomodoroRunning = false;
+        }
+
+        function resetPomodoro() {
+            clearInterval(pomodoroInterval);
+            pomodoroRunning = false;
+            pomodoroTime = 25 * 60;
+            updatePomodoroDisplay();
+        }
+
+        // Timer
+        let timerTime = 0;
+        let timerInterval;
+        let timerRunning = false;
+
+        function startTimer() {
+            if (!timerRunning) {
+                let minutes = parseInt(document.getElementById("timerInput").value);
+                if (isNaN(minutes) || minutes <= 0) {
+                    alert("Please enter a valid number of minutes");
+                    return;
+                }
+
+                timerTime = minutes * 60;
+                updateTimerDisplay();
+
+                timerRunning = true;
+                timerInterval = setInterval(() => {
+                    if (timerTime <= 0) {
+                        clearInterval(timerInterval);
+                        alarmSound.play();
+                        showNotification("Timer", "Time's up!");
+                        alert("Timer completed!");
+                        resetTimer();
+                    } else {
+                        timerTime--;
+                        updateTimerDisplay();
+                    }
+                }, 1000);
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerTime / 60);
+            const seconds = timerTime % 60;
+            document.getElementById('timerDisplay').textContent =
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerTime = 0;
+            document.getElementById("timerInput").value = "";
+            document.getElementById('timerDisplay').textContent = "00:00";
+        }
+
+        // Stopwatch
+        let stopwatchTime = 0;
+        let stopwatchInterval;
+        let stopwatchRunning = false;
+
+        function startStopwatch() {
+            if (!stopwatchRunning) {
+                stopwatchRunning = true;
+                stopwatchInterval = setInterval(() => {
+                    stopwatchTime++;
+                    updateStopwatchDisplay();
+                }, 1000);
+            }
+        }
+        
+        function updateStopwatchDisplay() {
+            const minutes = Math.floor(stopwatchTime / 60);
+            const seconds = stopwatchTime % 60;
+            document.getElementById('stopwatchDisplay').textContent =
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        function pauseStopwatch() {
+            clearInterval(stopwatchInterval);
+            stopwatchRunning = false;
+        }
+
+        function resetStopwatch() {
+            clearInterval(stopwatchInterval);
+            stopwatchRunning = false;
+            stopwatchTime = 0;
+            updateStopwatchDisplay();
+        }
+
+        // Alarm
+        let currentAlarmInterval;
+
+        function setAlarm() {
+            const alarmTime = document.getElementById("alarmTime").value;
+            
+            if (!alarmTime) {
+                alert("Please select a time");
+                return;
+            }
+
+            const [hours, minutes] = alarmTime.split(':');
+            
+            if (currentAlarmInterval) {
+                clearInterval(currentAlarmInterval);
+            }
+
+            document.getElementById("alarmDisplay").textContent = 
+                `Set Time: ${hours}:${minutes}`;
+
+            currentAlarmInterval = setInterval(() => {
+                const now = new Date();
+                const currentHours = String(now.getHours()).padStart(2, '0');
+                const currentMinutes = String(now.getMinutes()).padStart(2, '0');
+                const currentSeconds = now.getSeconds();
+                
+                if (currentHours === hours && currentMinutes === minutes && currentSeconds < 1) {
+                    alarmSound.play();
+                    showNotification("Alarm", "Time to wake up!");
+                    alert("Alarm ringing!");
+                }
+            }, 1000);
+
+            showNotification("Alarm Set", `Alarm set for ${hours}:${minutes}`);
+            alert(`Alarm set for ${hours}:${minutes}`);
+        }
+
+        function stopAlarm() {
+            if (currentAlarmInterval) {
+                clearInterval(currentAlarmInterval);
+                document.getElementById("alarmDisplay").textContent = "Set Time: --:--";
+                document.getElementById("alarmTime").value = "";
+            }
+            alarmSound.pause();
+            alarmSound.currentTime = 0;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taskify & Trivia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(45deg, #00c3e3, #1adada);
+            --hover-gradient: linear-gradient(45deg, #1adada, #00c3e3);
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --dark-glass: rgba(31, 41, 55, 0.95);
+            --dark-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            color: #2d3436;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(0,195,227,0.1)" stroke-width="0.5"/></svg>') repeat;
+            opacity: 0.5;
+            z-index: -1;
+        }
+
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            text-align: center;
+            padding: 15px 20px;
+            font-size: 28px;
+            font-weight: bold;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            height: 65px;
+            box-shadow: 0 2px 15px rgba(0,195,227,0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--primary-gradient);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            height: calc(100vh - 65px);
+            position: fixed;
+            top: 65px;
+            left: 0;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar button {
+            background: rgba(255, 255, 255, 0.9);
+            color: #007BFF;
+            padding: 15px;
+            border: none;
+            margin: 8px 0;
+            cursor: pointer;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .sidebar button:hover::after {
+            left: 100%;
+        }
+
+        .calendar-container {
+            flex-grow: 1;
+            padding: 15px;
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 65px);
+            margin-top: 65px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .calendar-header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        .nav-btn {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,195,227,0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%);
+            transform: scale(0);
+            transition: transform 0.5s ease;
+        }
+
+        .nav-btn:hover::before {
+            transform: scale(1);
+        }
+
+        table {
+            width: 100%;
+            height: calc(100% - 60px);
+            border-collapse: separate;
+            border-spacing: 4px;
+            table-layout: fixed;
+        }
+
+        th {
+            padding: 10px;
+            text-align: center;
+            font-size: 16px;
+            color: #00c3e3;
+            font-weight: 600;
+            height: 40px;
+            position: relative;
+        }
+
+        th::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 2px;
+            background: var(--primary-gradient);
+            border-radius: 2px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        th:hover::after {
+            opacity: 1;
+        }
+
+        td {
+            border: 1px solid rgba(0,195,227,0.2);
+            padding: 5px;
+            text-align: left;
+            font-size: 14px;
+            height: calc((100vh - 200px) / 6);
+            vertical-align: top;
+            position: relative;
+            cursor: pointer;
+            background: var(--glass-bg);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        td::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 0%, rgba(255,255,255,0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        td:hover::before {
+            opacity: 1;
+        }
+
+        .task-box {
+            background: var(--glass-bg);
+            padding: 8px 12px;
+            margin: 20px 3px 3px 3px;
+            border-radius: 8px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .task-box.completed span {
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+
+        .task-box:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .delete-btn {
+            color: #ff6b6b;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0 5px;
+            font-weight: bold;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: var(--glass-bg);
+            padding: 25px;
+            border-radius: 15px;
+            width: 320px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.2);
+            transform: translateY(20px);
+            opacity: 0;
+            animation: modalAppear 0.3s forwards;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes modalAppear {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #00c3e3;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .modal input:focus {
+            outline: none;
+            border-color: #1adada;
+            box-shadow: 0 0 15px rgba(0,195,227,0.3);
+            transform: translateY(-1px);
+        }
+
+        .modal button {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal button::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%);
+            transform: scale(0);
+            transition: transform 0.5s ease;
+        }
+
+        .modal button:hover::before {
+            transform: scale(1);
+        }
+
+        .dark-mode {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #e8f7fa;
+        }
+
+        .dark-mode .header {
+            background: linear-gradient(45deg, #007991, #00c3e3);
+        }
+
+        .dark-mode .sidebar {
+            background: linear-gradient(135deg, #007991, #00c3e3);
+            box-shadow: 5px 0 15px rgba(0,0,0,0.3);
+        }
+
+        .dark-mode .sidebar button {
+            background: rgba(255, 255, 255, 0.8);
+            color: #005bb5;
+        }
+
+        .dark-mode td {
+            background: var(--dark-glass);
+            border: 1px solid var(--dark-border);
+        }
+
+        .dark-mode .task-box {
+            background: var(--dark-glass);
+            color: white;
+            border: 1px solid var(--dark-border);
+        }
+
+        .dark-mode .modal-content {
+            background: var(--dark-glass);
+            border: 1px solid var(--dark-border);
+        }
+
+        .dark-mode .modal input {
+            background: rgba(31, 41, 55, 0.9);
+            color: white;
+            border-color: #00c3e3;
+        }
+
+        .dark-mode-btn {
+            padding: 10px 20px;
+            background: linear-gradient(45deg, #007bff, #00c3e3);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .calendar-container {
+                margin-left: 0;
+                width: 100%;
+                padding: 10px;
+            }
+
+            td {
+                height: 100px;
+                font-size: 14px;
+            }
+
+            .task-box {
+                font-size: 12px;
+                padding: 5px 8px;
+            }
+
+            .modal-content {
+                width: 90%;
+                max-width: 320px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <span><i class="fas fa-tasks"></i> Taskify & Trivia</span>
+        <button class="dark-mode-btn" id="darkModeToggle"><i class="fas fa-moon"></i> Dark Mode</button>
+    </div>
+
+    <div class="sidebar">
+        <button onclick="location.href='My_Tasks.html'">
+            <i class="fas fa-home"></i> Home
+        </button>
+        <button onclick="location.href='wp_project4.html'">
+            <i class="fas fa-question-circle"></i> Quiz
+        </button>
+        <button onclick="location.href='Focus.html'">
+            <i class="fas fa-clock"></i> Focus
+        </button>
+    </div>
+
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <button class="nav-btn" id="prevMonth">
+                <i class="fas fa-chevron-left"></i> Prev
+            </button>
+            <span id="currentMonth"></span>
+            <button class="nav-btn" id="nextMonth">
+                Next <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sunday</th>
+                    <th>Monday</th>
+                    <th>Tuesday</th>
+                    <th>Wednesday</th>
+                    <th>Thursday</th>
+                    <th>Friday</th>
+                    <th>Saturday</th>
+                </tr>
+            </thead>
+            <tbody id="calendarBody"></tbody>
+        </table>
+    </div>
+
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <h3><i class="fas fa-plus-circle"></i> Add New Task</h3>
+            <input type="text" id="taskInput" placeholder="Enter task description...">
+            <input type="time" id="taskTime" placeholder="Select time">
+            <button onclick="saveTask()">
+                <i class="fas fa-save"></i> Add Task
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentDate = new Date();
+        let currentYear = currentDate.getFullYear();
+        let currentMonth = currentDate.getMonth();
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || {};
+        let selectedDate = null;
+
+        function generateCalendar(year, month) {
+            let calendarBody = document.getElementById("calendarBody");
+            let currentMonthText = document.getElementById("currentMonth");
+            calendarBody.innerHTML = "";
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const monthNames = ["January", "February", "March", "April", "May", "June", 
+                              "July", "August", "September", "October", "November", "December"];
+            currentMonthText.innerHTML = `<i class="fas fa-calendar-alt"></i> ${monthNames[month]} ${year}`;
+
+            let row = document.createElement("tr");
+
+            for (let i = 0; i < firstDay; i++) {
+                row.appendChild(document.createElement("td"));
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                if (row.children.length === 7) {
+                    calendarBody.appendChild(row);
+                    row = document.createElement("tr");
+                }
+
+                const cell = document.createElement("td");
+                const isToday = year === new Date().getFullYear() && 
+                               month === new Date().getMonth() && 
+                               day === new Date().getDate();
+                
+                cell.innerHTML = `<span class="date-number${isToday ? ' today' : ''}">${day}</span>`;
+                cell.appendChild(displayTasks(year, month, day));
+
+                if (isToday) {
+                    cell.classList.add('today');
+                }
+
+                cell.addEventListener("click", function() {
+                    selectedDate = { year, month, day };
+                    document.getElementById("taskModal").style.display = "flex";
+                    document.getElementById("taskInput").focus();
+                });
+
+                row.appendChild(cell);
+            }
+            calendarBody.appendChild(row);
+        }
+
+        function saveTask() {
+            const taskInput = document.getElementById("taskInput");
+            const timeInput = document.getElementById("taskTime");
+            
+            if (taskInput.value && selectedDate) {
+                const key = `${selectedDate.year}-${selectedDate.month}-${selectedDate.day}`;
+                tasks[key] = tasks[key] || [];
+                tasks[key].push({
+                    text: taskInput.value,
+                    time: timeInput.value || '',
+                    completed: false
+                });
+
+                localStorage.setItem("tasks", JSON.stringify(tasks));
+                generateCalendar(currentYear, currentMonth);
+
+                // Add animation class to the newly added task
+                const lastTask = document.querySelector(`[data-date="${key}"] .task-box:last-child`);
+                if (lastTask) {
+                    lastTask.classList.add('task-added');
+                }
+
+                taskInput.value = "";
+                timeInput.value = "";
+                document.getElementById("taskModal").style.display = "none";
+            }
+        }
+
+        function displayTasks(year, month, day) {
+            const key = `${year}-${month}-${day}`;
+            const container = document.createElement("div");
+            container.setAttribute('data-date', key);
+
+            if (tasks[key]) {
+                tasks[key].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+                
+                tasks[key].forEach((task, index) => {
+                    let taskBox = document.createElement("div");
+                    taskBox.className = `task-box${task.completed ? ' completed' : ''}`;
+
+                    let checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.checked = task.completed;
+                    checkbox.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        toggleComplete(key, index);
+                    });
+
+                    let taskText = document.createElement("span");
+                    taskText.innerHTML = task.time ? 
+                        `<i class="far fa-clock"></i> ${task.time} - ${task.text}` : 
+                        task.text;
+
+                    let deleteBtn = document.createElement("button");
+                    deleteBtn.className = "delete-btn";
+                    deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
+                    deleteBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        deleteTask(key, index);
+                    });
+
+                    taskBox.appendChild(checkbox);
+                    taskBox.appendChild(taskText);
+                    taskBox.appendChild(deleteBtn);
+                    container.appendChild(taskBox);
+                });
+            }
+
+            return container;
+        }
+
+        function toggleComplete(key, index) {
+            tasks[key][index].completed = !tasks[key][index].completed;
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+            generateCalendar(currentYear, currentMonth);
+        }
+
+        function deleteTask(key, index) {
+            const taskElement = document.querySelector(`[data-date="${key}"] .task-box:nth-child(${index + 1})`);
+            if (taskElement) {
+                taskElement.classList.add('task-deleted');
+                setTimeout(() => {
+                    tasks[key].splice(index, 1);
+                    if (tasks[key].length === 0) delete tasks[key];
+                    localStorage.setItem("tasks", JSON.stringify(tasks));
+                    generateCalendar(currentYear, currentMonth);
+                }, 300);
+            }
+        }
+
+        document.getElementById("prevMonth").addEventListener("click", function() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            generateCalendar(currentYear, currentMonth);
+        });
+
+        document.getElementById("nextMonth").addEventListener("click", function() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            generateCalendar(currentYear, currentMonth);
+        });
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById("taskModal")) {
+                document.getElementById("taskModal").style.display = "none";
+            }
+        }
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape") {
+                document.getElementById("taskModal").style.display = "none";
+            }
+            if (event.key === "Enter" && document.getElementById("taskModal").style.display === "flex") {
+                saveTask();
+            }
+        });
+
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const body = document.body;
+        
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            body.classList.add('dark-mode');
+            darkModeToggle.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+        }
+        
+        darkModeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            if (body.classList.contains('dark-mode')) {
+                localStorage.setItem('darkMode', 'enabled');
+                darkModeToggle.innerHTML = '<i class="fas fa-sun"></i> Light Mode';
+            } else {
+                localStorage.setItem('darkMode', null);
+                darkModeToggle.innerHTML = '<i class="fas fa-moon"></i> Dark Mode';
+            }
+        });
+
+        generateCalendar(currentYear, currentMonth);
+    </script>
+    
+</body>
+</html>
